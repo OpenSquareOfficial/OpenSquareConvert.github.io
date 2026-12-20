@@ -15,135 +15,176 @@
   <a class="skip-link" href="#converter">Skip to converter</a>
 
   <header class="site-header">
-    <div class="brand">
-      <svg class="brand-mark" viewBox="235 196 601 626" width="33" height="34" aria-hidden="true" focusable="false">
-        <path fill="#ffffff" d="M243 253H545V334H321V733H702V499H781V814H243Z"/>
-        <rect x="631" y="204" width="197" height="204" fill="#e11b2f"/>
-      </svg>
-      <h1 class="brand-title">
-        <span class="brand-name">Open Square</span>
-        <span class="brand-product">Convert</span>
-      </h1>
-      <span class="brand-version">0.1</span>
+    <div class="site-header-inner">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="235 196 601 626" width="31" height="32" aria-hidden="true" focusable="false">
+          <path fill="#ffffff" d="M243 253H545V334H321V733H702V499H781V814H243Z"/>
+          <rect x="631" y="204" width="197" height="204" fill="#e11b2f"/>
+        </svg>
+        <div class="brand-text">
+          <h1 class="brand-title">
+            <span class="brand-name">Open Square</span>
+            <span class="brand-product">Convert</span>
+          </h1>
+          <p class="tagline">Learn. Code. Build.</p>
+        </div>
+      </div>
+
+      <nav class="header-actions" aria-label="Saved conversions">
+        <button type="button" id="open-favourites" class="nav-btn" aria-haspopup="dialog" aria-expanded="false" aria-label="Favourites" title="Favourites">
+          <span class="icon" data-icon="star" aria-hidden="true"></span>
+          <span class="nav-label">Favourites</span>
+          <span id="fav-count" class="badge" hidden>0</span>
+        </button>
+        <button type="button" id="open-history" class="nav-btn" aria-haspopup="dialog" aria-expanded="false" aria-label="Conversion History" title="Conversion History">
+          <span class="icon" data-icon="history" aria-hidden="true"></span>
+          <span class="nav-label">History</span>
+          <span id="history-count" class="badge" hidden>0</span>
+        </button>
+      </nav>
     </div>
-    <p class="tagline">Learn. Code. Build.</p>
   </header>
 
   <main class="app">
-    <section id="converter" class="panel converter" aria-labelledby="converter-title">
-      <div class="panel-head">
-        <h2 id="converter-title" class="panel-title">Converter</h2>
-        <p class="panel-sub">SI base quantities</p>
-      </div>
+    <section id="converter" class="card converter" aria-labelledby="converter-title">
+      <h2 id="converter-title" class="sr-only">Unit converter</h2>
 
       <div class="field">
-        <label for="category">Measurement category</label>
+        <div class="field-head">
+          <label for="category">Category</label>
+          <span id="category-note" class="field-note"></span>
+        </div>
         <div class="select-wrap">
           <select id="category"></select>
         </div>
-        <p id="category-note" class="field-note"></p>
       </div>
 
-      <div class="unit-row">
-        <div class="field">
-          <label for="from-unit">From</label>
-          <div class="select-wrap">
-            <select id="from-unit"></select>
+      <div class="stack">
+        <div id="from-block" class="block">
+          <label class="block-label" for="from-unit">From</label>
+          <div class="block-row">
+            <div class="select-wrap">
+              <select id="from-unit" aria-label="Source unit"></select>
+            </div>
+            <div class="block-main">
+              <label class="sr-only" for="value-input">Value to convert</label>
+              <input id="value-input" class="value-input" type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" value="1" placeholder="0" aria-describedby="input-message">
+              <button type="button" id="sign-btn" class="sign-btn" aria-label="Toggle positive or negative sign" title="Toggle sign">&plusmn;</button>
+            </div>
           </div>
+          <p id="input-message" class="field-message" aria-live="polite"></p>
         </div>
 
-        <button type="button" id="swap-btn" class="icon-btn swap-btn" aria-label="Swap units" title="Swap units">
-          <span class="icon" data-icon="swap" aria-hidden="true"></span>
+        <div class="swap-row">
+          <button type="button" id="swap-btn" class="icon-btn swap-btn" aria-label="Swap units" title="Swap units">
+            <span class="icon" data-icon="swap" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <div class="block block--result">
+          <label class="block-label" for="to-unit">To</label>
+          <div class="block-row">
+            <div class="select-wrap">
+              <select id="to-unit" aria-label="Destination unit"></select>
+            </div>
+            <div class="block-main">
+              <output id="result-value" class="result-value is-empty" aria-label="Converted result" for="category from-unit to-unit value-input precision">&mdash;</output>
+              <button type="button" id="copy-btn" class="icon-btn copy-btn" aria-label="Copy result" title="Copy result" disabled>
+                <span class="icon" data-icon="copy" aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+          <p id="result-rate" class="result-meta"></p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button type="button" id="fav-btn" class="btn btn--ghost fav-btn" aria-pressed="false">
+          <span class="icon" data-icon="star" aria-hidden="true"></span>
+          <span id="fav-label">Add favourite</span>
         </button>
 
-        <div class="field">
-          <label for="to-unit">To</label>
-          <div class="select-wrap">
-            <select id="to-unit"></select>
-          </div>
-        </div>
-      </div>
-
-      <div class="value-row">
-        <div class="field">
-          <label for="value-input">Value</label>
-          <div class="input-wrap">
-            <input id="value-input" class="value-input" type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" value="1" placeholder="Enter a value" aria-describedby="input-message">
-            <button type="button" id="sign-btn" class="sign-btn" aria-label="Toggle positive or negative sign" title="Toggle sign">&plusmn;</button>
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="precision">Precision</label>
+        <div class="precision-field">
+          <label class="sr-only" for="precision">Precision</label>
           <div class="select-wrap">
             <select id="precision">
-              <option value="auto">Auto</option>
-              <option value="2">2 decimal places</option>
-              <option value="3">3 decimal places</option>
-              <option value="4">4 decimal places</option>
-              <option value="5">5 decimal places</option>
-              <option value="6">6 decimal places</option>
-              <option value="7">7 decimal places</option>
-              <option value="8">8 decimal places</option>
-              <option value="9">9 decimal places</option>
-              <option value="10">10 decimal places</option>
-              <option value="11">11 decimal places</option>
-              <option value="12">12 decimal places</option>
+              <option value="auto">Auto precision</option>
+              <option value="2">2 decimals</option>
+              <option value="3">3 decimals</option>
+              <option value="4">4 decimals</option>
+              <option value="5">5 decimals</option>
+              <option value="6">6 decimals</option>
+              <option value="7">7 decimals</option>
+              <option value="8">8 decimals</option>
+              <option value="9">9 decimals</option>
+              <option value="10">10 decimals</option>
+              <option value="11">11 decimals</option>
+              <option value="12">12 decimals</option>
             </select>
           </div>
         </div>
-      </div>
-      <p id="input-message" class="field-message" aria-live="polite"></p>
 
-      <div class="result">
-        <span class="result-label">Result</span>
-        <div class="result-row">
-          <output id="result-value" class="result-value is-empty" for="category from-unit to-unit value-input precision">&mdash;</output>
-          <span id="result-unit" class="result-unit"></span>
-          <button type="button" id="copy-btn" class="icon-btn copy-btn" aria-label="Copy result" title="Copy result" disabled>
-            <span class="icon" data-icon="copy" aria-hidden="true"></span>
-          </button>
-        </div>
-        <p id="result-names" class="result-meta"></p>
-        <p id="result-rate" class="result-meta result-meta--mono"></p>
-      </div>
-
-      <div class="actions">
-        <button type="button" id="fav-btn" class="btn btn--ghost fav-btn" aria-pressed="false">
-          <span class="icon" data-icon="star" aria-hidden="true"></span>
-          <span id="fav-label">Add to favourites</span>
-        </button>
         <button type="button" id="reset-btn" class="btn btn--ghost">
           <span class="icon" data-icon="reset" aria-hidden="true"></span>
           <span>Reset</span>
         </button>
       </div>
     </section>
-
-    <div class="side">
-      <section class="panel favourites" aria-labelledby="fav-title">
-        <div class="panel-head">
-          <h2 id="fav-title" class="panel-title">Favourites</h2>
-        </div>
-        <p id="fav-empty" class="empty-state">No favourites yet. Choose a pair of units, then select &ldquo;Add to favourites&rdquo;.</p>
-        <ul id="fav-list" class="entry-list"></ul>
-      </section>
-
-      <section class="panel history" aria-labelledby="history-title">
-        <div class="panel-head">
-          <h2 id="history-title" class="panel-title">Conversion History</h2>
-          <button type="button" id="clear-history-btn" class="btn btn--text" disabled>Clear all</button>
-        </div>
-        <p id="history-empty" class="empty-state">No conversions yet. Your recent conversions will appear here.</p>
-        <ul id="history-list" class="entry-list entry-list--scroll"></ul>
-      </section>
-    </div>
   </main>
 
   <footer class="site-footer">
     <p><strong>Open Square Convert 0.1</strong> &middot; Learn. Code. Build.</p>
     <p>History and favourites are stored only in this browser.</p>
   </footer>
+
+  <!-- Slide-in panels -->
+  <div id="scrim" class="scrim" hidden></div>
+
+  <aside id="favourites-drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="fav-title" hidden>
+    <header class="drawer-head">
+      <div>
+        <h2 id="fav-title" class="drawer-title">Favourites</h2>
+        <p class="drawer-sub">Your saved unit pairs</p>
+      </div>
+      <button type="button" class="icon-btn drawer-close" data-close-drawer aria-label="Close favourites">
+        <span class="icon" data-icon="close" aria-hidden="true"></span>
+      </button>
+    </header>
+    <div class="drawer-body">
+      <div id="fav-empty" class="empty-state">
+        <span class="empty-icon icon" data-icon="star" aria-hidden="true"></span>
+        <p class="empty-title">No favourites yet</p>
+        <p>Choose a pair of units, then select select &ldquo;Add to favourites&rdquo; to keep it hereldquo;Add favouriteselect &ldquo;Add to favourites&rdquo; to keep it hererdquo; to keep it here.</p>
+      </div>
+      <ul id="fav-list" class="entry-list"></ul>
+    </div>
+  </aside>
+
+  <aside id="history-drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="history-title" hidden>
+    <header class="drawer-head">
+      <div>
+        <h2 id="history-title" class="drawer-title">Conversion History</h2>
+        <p class="drawer-sub">Latest conversions first. Select one to restore it.</p>
+      </div>
+      <button type="button" class="icon-btn drawer-close" data-close-drawer aria-label="Close history">
+        <span class="icon" data-icon="close" aria-hidden="true"></span>
+      </button>
+    </header>
+    <div class="drawer-body">
+      <div id="history-empty" class="empty-state">
+        <span class="empty-icon icon" data-icon="history" aria-hidden="true"></span>
+        <p class="empty-title">No conversions yet</p>
+        <p>Your recent conversions will appear here.</p>
+      </div>
+      <ul id="history-list" class="entry-list"></ul>
+    </div>
+    <footer class="drawer-foot">
+      <button type="button" id="clear-history-btn" class="btn btn--danger-ghost" disabled>
+        <span class="icon" data-icon="trash" aria-hidden="true"></span>
+        <span>Clear all history</span>
+      </button>
+    </footer>
+  </aside>
 
   <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="false"></div>
 
