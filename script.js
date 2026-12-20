@@ -404,7 +404,9 @@
     check: '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
     reset: '<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>',
     star: '<svg viewBox="0 0 24 24"><polygon points="12,2.5 14.9,8.7 21.7,9.6 16.8,14.3 18,21 12,17.8 6,21 7.2,14.3 2.3,9.6 9.1,8.7"/></svg>',
-    close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>'
+    close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    history: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    trash: '<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>'
   };
 
   function setIcon(element, name) {
@@ -423,15 +425,19 @@
     categoryNote: $('category-note'),
     from: $('from-unit'),
     to: $('to-unit'),
+    fromBlock: $('from-block'),
     swap: $('swap-btn'),
     value: $('value-input'),
     sign: $('sign-btn'),
     precision: $('precision'),
     message: $('input-message'),
     resultValue: $('result-value'),
-    resultUnit: $('result-unit'),
-    resultNames: $('result-names'),
     resultRate: $('result-rate'),
+    openFavourites: $('open-favourites'),
+    openHistory: $('open-history'),
+    favCount: $('fav-count'),
+    historyCount: $('history-count'),
+    scrim: $('scrim'),
     copy: $('copy-btn'),
     fav: $('fav-btn'),
     favLabel: $('fav-label'),
@@ -529,6 +535,7 @@
     else if (ev.status === 'invalid') { message = ev.message; isError = true; }
     els.message.textContent = message;
     els.message.classList.toggle('is-error', isError);
+    els.fromBlock.classList.toggle('is-invalid', isError);
     if (isError) els.value.setAttribute('aria-invalid', 'true');
     else els.value.removeAttribute('aria-invalid');
 
@@ -537,20 +544,17 @@
       currentPlain = formatNumber(ev.result, state.precision);
       const shown = displayNumber(currentPlain);
       els.resultValue.textContent = shown;
-      els.resultUnit.textContent = to.symbol;
       els.resultValue.classList.remove('is-empty');
-      els.resultValue.classList.toggle('is-long', shown.length > 10 && shown.length <= 18);
-      els.resultValue.classList.toggle('is-xlong', shown.length > 18);
+      els.resultValue.classList.toggle('is-long', shown.length > 12 && shown.length <= 20);
+      els.resultValue.classList.toggle('is-xlong', shown.length > 20);
     } else {
       currentPlain = null;
       els.resultValue.textContent = '\u2014';
-      els.resultUnit.textContent = '';
       els.resultValue.classList.add('is-empty');
       els.resultValue.classList.remove('is-long', 'is-xlong');
     }
     els.copy.disabled = !ok;
 
-    els.resultNames.textContent = from.name + ' \u2192 ' + to.name;
     els.resultRate.textContent = describeRate(category, from, to);
 
     renderFavouriteButton();
@@ -718,13 +722,12 @@
     els.historyEmpty.hidden = history.length > 0;
     els.historyList.hidden = history.length === 0;
     els.clearHistory.disabled = history.length === 0;
+    updateBadge(els.historyCount, history.length);
   }
 
-  function scrollToConverter() {
-    const top = els.converter.getBoundingClientRect().top;
-    if (top >= 0) return;
-    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    els.converter.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  function updateBadge(badge, count) {
+    badge.textContent = String(count);
+    badge.hidden = count === 0;
   }
 
   function restoreHistoryEntry(entry) {
@@ -736,7 +739,7 @@
     cancelHistory(); // restoring must not create a new history entry
     syncControls();
     render();
-    scrollToConverter();
+    closePanel();
     showToast('Conversion restored', 'success');
   }
 
@@ -776,7 +779,7 @@
   function renderFavouriteButton() {
     const saved = currentFavouriteIndex() !== -1;
     els.fav.setAttribute('aria-pressed', String(saved));
-    els.favLabel.textContent = saved ? 'Remove from favourites' : 'Add to favourites';
+    els.favLabel.textContent = saved ? 'Remove favourite' : 'Add favourite';
   }
 
   function renderFavourites() {
@@ -811,6 +814,7 @@
     els.favList.appendChild(fragment);
     els.favEmpty.hidden = favourites.length > 0;
     els.favList.hidden = favourites.length === 0;
+    updateBadge(els.favCount, favourites.length);
   }
 
   function toggleFavourite() {
@@ -838,7 +842,7 @@
     syncControls();
     queueHistory();
     render();
-    scrollToConverter();
+    closePanel();
   }
 
   function removeFavourite(id) {
@@ -846,6 +850,68 @@
     persist(STORAGE_KEYS.favourites, favourites);
     render();
     showToast('Removed from favourites');
+  }
+
+  /* ------------------------------------------------------------------------
+     11b. Slide-in panels (Favourites and History)
+     ------------------------------------------------------------------------ */
+
+  const panels = {
+    favourites: { element: $('favourites-drawer'), trigger: els.openFavourites },
+    history: { element: $('history-drawer'), trigger: els.openHistory }
+  };
+  const PANEL_CLOSE_MS = 280;
+  const pageSections = [
+    document.querySelector('.site-header'),
+    document.querySelector('main'),
+    document.querySelector('.site-footer')
+  ];
+
+  let openPanelName = null;
+  let panelCloseTimer = null;
+
+  function finishPanelClose() {
+    window.clearTimeout(panelCloseTimer);
+    panelCloseTimer = null;
+    Object.keys(panels).forEach((name) => {
+      if (name !== openPanelName) panels[name].element.hidden = true;
+    });
+    if (openPanelName === null) els.scrim.hidden = true;
+  }
+
+  function openPanel(name) {
+    if (openPanelName) return;
+    flushHistory(); // make sure the latest conversion is listed
+    finishPanelClose();
+
+    const panel = panels[name];
+    openPanelName = name;
+    els.scrim.hidden = false;
+    panel.element.hidden = false;
+    void panel.element.offsetWidth; // let the browser register the start position
+    els.scrim.classList.add('is-open');
+    panel.element.classList.add('is-open');
+
+    pageSections.forEach((section) => { section.inert = true; });
+    panel.trigger.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('no-scroll');
+    panel.element.querySelector('[data-close-drawer]').focus();
+  }
+
+  function closePanel() {
+    if (!openPanelName) return;
+    const panel = panels[openPanelName];
+    openPanelName = null;
+
+    els.scrim.classList.remove('is-open');
+    panel.element.classList.remove('is-open');
+    pageSections.forEach((section) => { section.inert = false; });
+    panel.trigger.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('no-scroll');
+    panel.trigger.focus({ preventScroll: true });
+
+    window.clearTimeout(panelCloseTimer);
+    panelCloseTimer = window.setTimeout(finishPanelClose, PANEL_CLOSE_MS);
   }
 
   /* ------------------------------------------------------------------------
@@ -995,6 +1061,16 @@
     els.reset.addEventListener('click', onReset);
     els.clearHistory.addEventListener('click', requestClearHistory);
 
+    els.openFavourites.addEventListener('click', () => openPanel('favourites'));
+    els.openHistory.addEventListener('click', () => openPanel('history'));
+    els.scrim.addEventListener('click', closePanel);
+    document.querySelectorAll('[data-close-drawer]').forEach((button) => {
+      button.addEventListener('click', closePanel);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && openPanelName && !els.dialog.open) closePanel();
+    });
+
     els.historyList.addEventListener('click', (event) => {
       onListClick(event, els.historyList, {
         apply: (id) => {
@@ -1059,6 +1135,13 @@
     bindEvents();
     renderHistory();
     render();
+
+    // On desktop, start with the cursor in the value field. Skipped on touch
+    // devices so the on-screen keyboard does not cover the page.
+    if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      els.value.focus();
+      els.value.select();
+    }
   }
 
   init();
