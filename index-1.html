@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111214">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Open Square Convert: a fast, accurate converter for the seven SI base quantities. Learn. Code. Build.">
+  <title>Open Square Convert | SI Base Unit Converter</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='210 184 650 650'%3E%3Crect x='210' y='184' width='650' height='650' rx='90' fill='%23111214'/%3E%3Cpath fill='%23ffffff' d='M243 253H545V334H321V733H702V499H781V814H243Z'/%3E%3Crect x='631' y='204' width='197' height='204' fill='%23e11b2f'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#converter">Skip to converter</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="235 196 601 626" width="33" height="34" aria-hidden="true" focusable="false">
+        <path fill="#ffffff" d="M243 253H545V334H321V733H702V499H781V814H243Z"/>
+        <rect x="631" y="204" width="197" height="204" fill="#e11b2f"/>
+      </svg>
+      <h1 class="brand-title">
+        <span class="brand-name">Open Square</span>
+        <span class="brand-product">Convert</span>
+      </h1>
+      <span class="brand-version">0.1</span>
+    </div>
+    <p class="tagline">Learn. Code. Build.</p>
+  </header>
+
+  <main class="app">
+    <section id="converter" class="panel converter" aria-labelledby="converter-title">
+      <div class="panel-head">
+        <h2 id="converter-title" class="panel-title">Converter</h2>
+        <p class="panel-sub">SI base quantities</p>
+      </div>
+
+      <div class="field">
+        <label for="category">Measurement category</label>
+        <div class="select-wrap">
+          <select id="category"></select>
+        </div>
+        <p id="category-note" class="field-note"></p>
+      </div>
+
+      <div class="unit-row">
+        <div class="field">
+          <label for="from-unit">From</label>
+          <div class="select-wrap">
+            <select id="from-unit"></select>
+          </div>
+        </div>
+
+        <button type="button" id="swap-btn" class="icon-btn swap-btn" aria-label="Swap units" title="Swap units">
+          <span class="icon" data-icon="swap" aria-hidden="true"></span>
+        </button>
+
+        <div class="field">
+          <label for="to-unit">To</label>
+          <div class="select-wrap">
+            <select id="to-unit"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="value-row">
+        <div class="field">
+          <label for="value-input">Value</label>
+          <div class="input-wrap">
+            <input id="value-input" class="value-input" type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" value="1" placeholder="Enter a value" aria-describedby="input-message">
+            <button type="button" id="sign-btn" class="sign-btn" aria-label="Toggle positive or negative sign" title="Toggle sign">&plusmn;</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="precision">Precision</label>
+          <div class="select-wrap">
+            <select id="precision">
+              <option value="auto">Auto</option>
+              <option value="2">2 decimal places</option>
+              <option value="3">3 decimal places</option>
+              <option value="4">4 decimal places</option>
+              <option value="5">5 decimal places</option>
+              <option value="6">6 decimal places</option>
+              <option value="7">7 decimal places</option>
+              <option value="8">8 decimal places</option>
+              <option value="9">9 decimal places</option>
+              <option value="10">10 decimal places</option>
+              <option value="11">11 decimal places</option>
+              <option value="12">12 decimal places</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <p id="input-message" class="field-message" aria-live="polite"></p>
+
+      <div class="result">
+        <span class="result-label">Result</span>
+        <div class="result-row">
+          <output id="result-value" class="result-value is-empty" for="category from-unit to-unit value-input precision">&mdash;</output>
+          <span id="result-unit" class="result-unit"></span>
+          <button type="button" id="copy-btn" class="icon-btn copy-btn" aria-label="Copy result" title="Copy result" disabled>
+            <span class="icon" data-icon="copy" aria-hidden="true"></span>
+          </button>
+        </div>
+        <p id="result-names" class="result-meta"></p>
+        <p id="result-rate" class="result-meta result-meta--mono"></p>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="fav-btn" class="btn btn--ghost fav-btn" aria-pressed="false">
+          <span class="icon" data-icon="star" aria-hidden="true"></span>
+          <span id="fav-label">Add to favourites</span>
+        </button>
+        <button type="button" id="reset-btn" class="btn btn--ghost">
+          <span class="icon" data-icon="reset" aria-hidden="true"></span>
+          <span>Reset</span>
+        </button>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="panel favourites" aria-labelledby="fav-title">
+        <div class="panel-head">
+          <h2 id="fav-title" class="panel-title">Favourites</h2>
+        </div>
+        <p id="fav-empty" class="empty-state">No favourites yet. Choose a pair of units, then select &ldquo;Add to favourites&rdquo;.</p>
+        <ul id="fav-list" class="entry-list"></ul>
+      </section>
+
+      <section class="panel history" aria-labelledby="history-title">
+        <div class="panel-head">
+          <h2 id="history-title" class="panel-title">Conversion History</h2>
+          <button type="button" id="clear-history-btn" class="btn btn--text" disabled>Clear all</button>
+        </div>
+        <p id="history-empty" class="empty-state">No conversions yet. Your recent conversions will appear here.</p>
+        <ul id="history-list" class="entry-list entry-list--scroll"></ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p><strong>Open Square Convert 0.1</strong> &middot; Learn. Code. Build.</p>
+    <p>History and favourites are stored only in this browser.</p>
+  </footer>
+
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="false"></div>
+
+  <dialog id="confirm-dialog" class="dialog" aria-labelledby="dialog-title" aria-describedby="dialog-text">
+    <form method="dialog">
+      <h2 id="dialog-title" class="dialog-title">Clear all history?</h2>
+      <p id="dialog-text" class="dialog-text">This permanently removes every saved conversion from this browser. Your favourites are not affected.</p>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" class="btn btn--ghost" autofocus>Cancel</button>
+        <button type="submit" value="confirm" class="btn btn--danger">Clear history</button>
+      </div>
+    </form>
+  </dialog>
+
+  <noscript>
+    <p class="noscript">Open Square Convert needs JavaScript to run. Please enable JavaScript and reload this page.</p>
+  </noscript>
+</body>
+</html>
